@@ -1,0 +1,167 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hein ???</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="background-shape background-shape-left"></div>
+  <div class="background-shape background-shape-right"></div>
+
+  <main class="app-shell">
+    <section class="hero-card" id="homeScreen">
+      <p class="eyebrow">Questionnaire</p>
+      <h1>Où en est l'embrouille ?</h1>
+      <p class="hero-copy">
+        Chaque personne répond de son côté.
+      </p>
+
+      <div class="player-grid">
+        <button class="player-card" data-player="Alexandre">
+          <span class="player-label">Participant</span>
+          <strong>Alexandre</strong>
+          <span class="player-action">Commencer le questionnaire</span>
+        </button>
+        <button class="player-card" data-player="Kylian">
+          <span class="player-label">Participant</span>
+          <strong>Kylian</strong>
+          <span class="player-action">Commencer le questionnaire</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="quiz-card hidden" id="quizScreen">
+      <div class="quiz-topbar">
+        <div>
+          <p class="eyebrow">Session active</p>
+          <h2 id="quizTitle">Questionnaire</h2>
+        </div>
+      </div>
+
+      <div class="progress-block">
+        <div class="progress-meta">
+          <span id="questionCounter">Question 1 / 8</span>
+          <span id="playerBadge">Alexandre</span>
+        </div>
+        <div class="progress-bar">
+          <span id="progressFill"></span>
+        </div>
+      </div>
+
+      <div class="question-panel">
+        <h3 id="questionText"></h3>
+        <textarea id="answerInput" rows="5" maxlength="500" placeholder="Écris ta réponse ici..."></textarea>
+        <p class="status-message" id="quizMessage"></p>
+        <div class="question-actions">
+          <button class="secondary-button" id="cancelQuizButton">Annuler</button>
+          <button class="primary-button" id="nextButton">Suivant</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-card hidden" id="adminScreen">
+      <div class="admin-header">
+        <div>
+          <p class="eyebrow">Zone protégée</p>
+          <h2>Vue d'ensemble</h2>
+        </div>
+        <button class="secondary-button" id="closeAdminButton">Fermer</button>
+      </div>
+
+      <div class="admin-gate" id="adminGate">
+        <h3>Entrer le code d'accès</h3>
+        <div class="code-form">
+          <input id="adminCodeInput" type="password" placeholder="Tape le code">
+          <button class="primary-button" id="unlockButton">Valider</button>
+        </div>
+        <p class="status-message" id="adminCodeMessage"></p>
+      </div>
+
+      <div class="admin-content hidden" id="adminContent">
+        <div class="webhook-card hidden">
+          <label for="webhookInput">Webhook Discord</label>
+          <div class="webhook-row">
+            <input id="webhookInput" type="url" placeholder="Webhook configuré">
+            <button class="secondary-button" id="saveWebhookButton">Sauvegarder</button>
+          </div>
+          <p class="muted-text">Webhook déjà configuré.</p>
+          <p class="status-message" id="webhookMessage"></p>
+        </div>
+
+        <div class="admin-tools">
+          <button class="primary-button" id="sendAllButton">Envoyer tout</button>
+          <button class="danger-button" id="resetAlexandreButton">Réinitialiser Alexandre</button>
+          <button class="danger-button" id="resetKylianButton">Réinitialiser Kylian</button>
+          <p class="status-message" id="adminActionMessage"></p>
+        </div>
+
+        <div class="result-status" id="resultsStatus"></div>
+        <div class="result-grid" id="resultsGrid"></div>
+      </div>
+    </section>
+
+    <section class="admin-card hidden" id="playerCodeScreen">
+      <div class="admin-header">
+        <div>
+          <p class="eyebrow">Accès participant</p>
+          <h2 id="playerCodeTitle">Vérification</h2>
+        </div>
+        <button class="secondary-button" id="closePlayerCodeButton">Fermer</button>
+      </div>
+
+      <div class="admin-gate">
+        <h3>Entrer le code</h3>
+        <p id="playerCodeHint"></p>
+        <div class="code-form">
+          <input id="playerCodeInput" type="password" placeholder="Tape le code">
+          <button class="primary-button" id="validatePlayerCodeButton">Valider</button>
+        </div>
+        <p class="status-message" id="playerCodeMessage"></p>
+      </div>
+    </section>
+  </main>
+
+  <div class="status-modal hidden" id="statusModal">
+    <div class="status-modal-card">
+      <div class="admin-header">
+        <div>
+          <p class="eyebrow">Suivi</p>
+          <h2>État des participants</h2>
+        </div>
+        <button class="secondary-button" id="closeStatusButton">Fermer</button>
+      </div>
+      <div class="result-status" id="statusSummary"></div>
+      <div class="result-grid" id="statusGrid"></div>
+    </div>
+  </div>
+
+  <div class="status-modal hidden" id="finishModal">
+    <div class="status-modal-card finish-card">
+      <div class="admin-header">
+        <div>
+          <p class="eyebrow">Questionnaire terminé</p>
+          <h2>Merci</h2>
+        </div>
+        <button class="secondary-button" id="closeFinishButton">Fermer</button>
+      </div>
+      <div class="result-status">
+        <strong>Vous avez fini le questionnaire, veuillez attendre que Mohamed lise les réponses !</strong>
+      </div>
+    </div>
+  </div>
+
+  <template id="resultCardTemplate">
+    <article class="result-card">
+      <div class="result-card-head">
+        <h3></h3>
+        <span class="result-state"></span>
+      </div>
+      <div class="result-list"></div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
