@@ -1,34 +1,28 @@
-﻿const QUIZ_STORAGE_KEY = "hein-embrouille-quiz";
-const WEBHOOK_STORAGE_KEY = "hein-embrouille-webhook";
-const DEFAULT_WEBHOOK_URL = "https://discord.com/api/webhooks/1497334910288003206/1Y9NRQtM4kaLlo_xt9z4nvnMFIQDrNvCixXToCNIczJdYTKA87-u1L5EHiKqeZ-0JzaV";
-const ADMIN_CODE = "Zouina";
-const PLAYER_CODES = {
-  Alexandre: "Zinc",
-  Kylian: "Bronze"
-};
-
 const questions = [
   "Quelle est la situation actuelle entre vous en quelques phrases ?",
-  "Quel a été le dernier événement qui a relancé l'embrouille ?",
+  "Quel a ete le dernier evenement qui a relance l'embrouille ?",
   "Depuis combien de temps cette tension dure vraiment ?",
   "Sur quoi tu penses qu'il y a le plus gros malentendu aujourd'hui ?",
   "Est-ce que vous vous parlez encore ? Justifier ?",
-  "Quel moment précis a fait basculer les choses entre vous ?",
-  "De ton côté, qu'est-ce qui t'a le plus blessé ou énervé ?",
+  "Quel moment precis a fait basculer les choses entre vous ?",
+  "De ton cote, qu'est-ce qui t'a le plus blesse ou enerve ?",
   "Qu'est-ce que l'autre ne comprend pas du tout selon toi ?",
   "Selon toi, l'autre personne veut arranger les choses ou pas ?",
-  "Est-ce qu'il y a eu des messages, des captures ou des paroles qui ont aggravé la situation ?",
-  "Est-ce que tu penses que l'autre a parlé de cette embrouille à d'autres personnes ?",
-  "Quelle vérité tu n'as jamais dite clairement à l'autre jusqu'à aujourd'hui ?",
-  "Est-ce qu'il y a quelque chose que tu regrettes sincèrement dans cette histoire ?",
-  "Si l'autre disait sa version, sur quoi est-ce qu'il mentirait ou exagérerait selon toi ?",
-  "Qu'est-ce que tu lui reproches au fond, au-delà de l'embrouille visible ?",
-  "Est-ce que cette histoire t'a déjà donné envie de couper définitivement les ponts ?",
-  "Quel secret, détail ou fait important Mohamed devrait absolument savoir pour comprendre ?",
-  "Si vous vous retrouviez face à face maintenant, qu'est-ce qui partirait en premier : discussion, froid, clash ou excuses, ou autres... ?",
-  "Qu'est-ce qu'il faudrait concrètement pour que la situation s'apaise vraiment ?",
-  "Si tu pouvais envoyer un seul message totalement honnête à l'autre maintenant, tu dirais quoi ?"
+  "Est-ce qu'il y a eu des messages, des captures ou des paroles qui ont aggrave la situation ?",
+  "Est-ce que tu penses que l'autre a parle de cette embrouille a d'autres personnes ?",
+  "Quelle verite tu n'as jamais dite clairement a l'autre jusqu'a aujourd'hui ?",
+  "Est-ce qu'il y a quelque chose que tu regrettes sincerement dans cette histoire ?",
+  "Si l'autre disait sa version, sur quoi est-ce qu'il mentirait ou exagererait selon toi ?",
+  "Qu'est-ce que tu lui reproches au fond, au-dela de l'embrouille visible ?",
+  "Est-ce que cette histoire t'a deja donne envie de couper definitivement les ponts ?",
+  "Quel secret, detail ou fait important Mohamed devrait absolument savoir pour comprendre ?",
+  "Si vous vous retrouviez face a face maintenant, qu'est-ce qui partirait en premier : discussion, froid, clash ou excuses, ou autres... ?",
+  "Qu'est-ce qu'il faudrait concretement pour que la situation s'apaise vraiment ?",
+  "Si tu pouvais envoyer un seul message totalement honnete a l'autre maintenant, tu dirais quoi ?"
 ];
+
+const PLAYERS = ["Alexandre", "Kylian"];
+const POLL_INTERVAL_MS = 5000;
 
 const state = {
   activePlayer: null,
@@ -36,7 +30,10 @@ const state = {
   questionIndex: 0,
   answers: [],
   adminUnlocked: false,
-  lastWebhookFingerprint: null
+  adminCode: "",
+  progress: createEmptyProgress(),
+  responses: createEmptyResponses(),
+  pollingTimer: null
 };
 
 const elements = {
@@ -59,8 +56,6 @@ const elements = {
   adminCodeInput: document.getElementById("adminCodeInput"),
   unlockButton: document.getElementById("unlockButton"),
   adminCodeMessage: document.getElementById("adminCodeMessage"),
-  webhookInput: document.getElementById("webhookInput"),
-  saveWebhookButton: document.getElementById("saveWebhookButton"),
   webhookMessage: document.getElementById("webhookMessage"),
   resultsStatus: document.getElementById("resultsStatus"),
   resultsGrid: document.getElementById("resultsGrid"),
@@ -83,42 +78,39 @@ const elements = {
   adminActionMessage: document.getElementById("adminActionMessage")
 };
 
-function defaultData() {
-  return {
-    Alexandre: { completed: false, submittedAt: null, answers: [] },
-    Kylian: { completed: false, submittedAt: null, answers: [] }
-  };
+function createEmptyProgress() {
+  return PLAYERS.map((player) => ({
+    player,
+    completed: false,
+    submittedAt: null
+  }));
 }
 
-function loadStoredData() {
-  try {
-    const raw = localStorage.getItem(QUIZ_STORAGE_KEY);
-    if (!raw) {
-      return defaultData();
-    }
+function createEmptyResponses() {
+  return PLAYERS.map((player) => ({
+    player,
+    completed: false,
+    submittedAt: null,
+    answers: []
+  }));
+}
 
-    const parsed = JSON.parse(raw);
-    return {
-      Alexandre: parsed.Alexandre || defaultData().Alexandre,
-      Kylian: parsed.Kylian || defaultData().Kylian
-    };
-  } catch {
-    return defaultData();
+async function apiRequest(url, options = {}) {
+  const response = await fetch(url, {
+    method: options.method || "GET",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    },
+    body: options.body
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed");
   }
-}
 
-function saveStoredData(data) {
-  localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(data));
-}
-
-function getWebhookUrl() {
-  return localStorage.getItem(WEBHOOK_STORAGE_KEY) || DEFAULT_WEBHOOK_URL;
-}
-
-function saveWebhookUrl() {
-  const webhook = elements.webhookInput.value.trim() || DEFAULT_WEBHOOK_URL;
-  localStorage.setItem(WEBHOOK_STORAGE_KEY, webhook);
-  elements.webhookMessage.textContent = "Webhook sauvegardé.";
+  return data;
 }
 
 function showScreen(screenName) {
@@ -132,27 +124,39 @@ function showScreen(screenName) {
 function openPlayerCodeScreen(player) {
   state.pendingPlayer = player;
   showScreen("playerCodeScreen");
-  elements.playerCodeTitle.textContent = `Accès ${player}`;
+  elements.playerCodeTitle.textContent = `Acces ${player}`;
   elements.playerCodeHint.textContent = `Entre le code de ${player} pour ouvrir son questionnaire.`;
   elements.playerCodeInput.value = "";
   elements.playerCodeMessage.textContent = "";
   elements.playerCodeInput.focus();
 }
 
-function validatePlayerCode() {
+async function validatePlayerCode() {
   if (!state.pendingPlayer) {
     return;
   }
 
   const code = elements.playerCodeInput.value.trim();
-  if (code !== PLAYER_CODES[state.pendingPlayer]) {
-    elements.playerCodeMessage.textContent = "Code incorrect.";
-    return;
-  }
+  elements.validatePlayerCodeButton.disabled = true;
+  elements.playerCodeMessage.textContent = "Verification en cours...";
 
-  const player = state.pendingPlayer;
-  state.pendingPlayer = null;
-  startQuiz(player);
+  try {
+    await apiRequest("/api/player-access", {
+      method: "POST",
+      body: JSON.stringify({
+        player: state.pendingPlayer,
+        code
+      })
+    });
+
+    const player = state.pendingPlayer;
+    state.pendingPlayer = null;
+    startQuiz(player);
+  } catch (error) {
+    elements.playerCodeMessage.textContent = error.message;
+  } finally {
+    elements.validatePlayerCodeButton.disabled = false;
+  }
 }
 
 function startQuiz(player) {
@@ -163,6 +167,7 @@ function startQuiz(player) {
   elements.playerBadge.textContent = player;
   elements.answerInput.value = "";
   elements.quizMessage.textContent = "";
+  elements.nextButton.disabled = false;
   showScreen("quizScreen");
   renderQuestion();
 }
@@ -177,10 +182,10 @@ function renderQuestion() {
   elements.nextButton.textContent = questionNumber === questions.length ? "Envoyer" : "Suivant";
 }
 
-function saveCurrentAnswerAndContinue() {
+async function saveCurrentAnswerAndContinue() {
   const answer = elements.answerInput.value.trim();
   if (!answer) {
-    elements.quizMessage.textContent = "Cette réponse est obligatoire.";
+    elements.quizMessage.textContent = "Cette reponse est obligatoire.";
     elements.answerInput.focus();
     return;
   }
@@ -192,7 +197,7 @@ function saveCurrentAnswerAndContinue() {
   };
 
   if (state.questionIndex === questions.length - 1) {
-    finishQuiz();
+    await finishQuiz();
     return;
   }
 
@@ -210,19 +215,44 @@ function closeFinishModal() {
   showScreen("homeScreen");
 }
 
-function finishQuiz() {
-  const data = loadStoredData();
-  data[state.activePlayer] = {
-    completed: true,
-    submittedAt: new Date().toISOString(),
-    answers: state.answers
-  };
-  saveStoredData(data);
-  state.activePlayer = null;
-  state.answers = [];
-  state.questionIndex = 0;
-  renderAdminResults();
-  openFinishModal();
+async function finishQuiz() {
+  const player = state.activePlayer;
+  const submittedAt = new Date().toISOString();
+  const answers = [...state.answers];
+
+  elements.nextButton.disabled = true;
+  elements.quizMessage.textContent = "Envoi en cours...";
+
+  try {
+    const result = await apiRequest("/api/submit-response", {
+      method: "POST",
+      body: JSON.stringify({
+        player,
+        answers,
+        submittedAt
+      })
+    });
+
+    state.progress = result.progress || createEmptyProgress();
+    if (state.adminUnlocked) {
+      await refreshAdminData(true);
+    }
+
+    state.activePlayer = null;
+    state.answers = [];
+    state.questionIndex = 0;
+    elements.answerInput.value = "";
+    elements.quizMessage.textContent = "";
+
+    const discordMessage = result.discord && result.discord.skipped
+      ? "Reponses sauvegardees dans Supabase. Discord n'est pas configure."
+      : `Reponses envoyees sur Discord (${result.discord.messagesSent} message(s)).`;
+    elements.webhookMessage.textContent = discordMessage;
+    openFinishModal();
+  } catch (error) {
+    elements.quizMessage.textContent = `Impossible d'envoyer les reponses : ${error.message}`;
+    elements.nextButton.disabled = false;
+  }
 }
 
 function cancelQuiz() {
@@ -233,41 +263,41 @@ function cancelQuiz() {
   showScreen("homeScreen");
 }
 
-function resetPlayerAnswers(player) {
-  const data = loadStoredData();
-  data[player] = { completed: false, submittedAt: null, answers: [] };
-  saveStoredData(data);
-  state.lastWebhookFingerprint = null;
-  renderAdminResults();
-  renderStatusModal();
-  elements.adminActionMessage.textContent = `Les réponses de ${player} ont été supprimées.`;
-}
-
-function unlockAdmin() {
+async function unlockAdmin() {
   const code = elements.adminCodeInput.value.trim();
-  if (code !== ADMIN_CODE) {
-    elements.adminCodeMessage.textContent = "Code incorrect.";
-    state.adminUnlocked = false;
-    elements.adminContent.classList.add("hidden");
-    return;
-  }
+  elements.unlockButton.disabled = true;
+  elements.adminCodeMessage.textContent = "Verification en cours...";
 
-  state.adminUnlocked = true;
-  elements.adminCodeMessage.textContent = "Accès autorisé.";
-  elements.adminGate.classList.add("hidden");
-  elements.adminContent.classList.remove("hidden");
-  renderAdminResults();
+  try {
+    await apiRequest("/api/admin-auth", {
+      method: "POST",
+      body: JSON.stringify({ code })
+    });
+
+    state.adminUnlocked = true;
+    state.adminCode = code;
+    elements.adminCodeMessage.textContent = "Acces autorise.";
+    elements.adminGate.classList.add("hidden");
+    elements.adminContent.classList.remove("hidden");
+    await refreshAdminData();
+  } catch (error) {
+    state.adminUnlocked = false;
+    state.adminCode = "";
+    elements.adminCodeMessage.textContent = error.message;
+    elements.adminContent.classList.add("hidden");
+  } finally {
+    elements.unlockButton.disabled = false;
+  }
 }
 
 function openAdmin() {
   showScreen("adminScreen");
-  elements.webhookInput.value = "";
   elements.adminActionMessage.textContent = "";
 
   if (state.adminUnlocked) {
     elements.adminGate.classList.add("hidden");
     elements.adminContent.classList.remove("hidden");
-    renderAdminResults();
+    refreshAdminData(true);
     return;
   }
 
@@ -280,7 +310,7 @@ function openAdmin() {
 
 function formatDate(dateString) {
   if (!dateString) {
-    return "Pas encore envoyé";
+    return "Pas encore envoye";
   }
 
   return new Date(dateString).toLocaleString("fr-FR", {
@@ -290,30 +320,28 @@ function formatDate(dateString) {
 }
 
 function renderAdminResults() {
-  const data = loadStoredData();
-  const bothCompleted = data.Alexandre.completed && data.Kylian.completed;
+  const bothCompleted = state.responses.every((item) => item.completed);
   elements.resultsGrid.innerHTML = "";
 
   elements.resultsStatus.innerHTML = bothCompleted
-    ? "<strong>Les deux participants ont répondu.</strong> Toutes les réponses sont visibles."
-    : "<strong>En attente.</strong> Toutes les réponses apparaîtront ici quand les deux auront terminé.";
+    ? "<strong>Les deux participants ont repondu.</strong> Toutes les reponses partagees sont visibles ici."
+    : "<strong>En attente.</strong> Les reponses de Supabase apparaissent ici au fur et a mesure.";
 
-  ["Alexandre", "Kylian"].forEach((player) => {
+  state.responses.forEach((playerData) => {
     const card = elements.resultCardTemplate.content.firstElementChild.cloneNode(true);
     const title = card.querySelector("h3");
     const stateTag = card.querySelector(".result-state");
     const list = card.querySelector(".result-list");
-    const playerData = data[player];
 
-    title.textContent = player;
+    title.textContent = playerData.player;
     stateTag.textContent = playerData.completed
-      ? `Terminé le ${formatDate(playerData.submittedAt)}`
-      : "Pas encore terminé";
+      ? `Termine le ${formatDate(playerData.submittedAt)}`
+      : "Pas encore termine";
     stateTag.className = `result-state ${playerData.completed ? "state-done" : "state-waiting"}`;
 
     if (!playerData.completed) {
       const waiting = document.createElement("p");
-      waiting.textContent = "Aucune réponse disponible pour le moment.";
+      waiting.textContent = "Aucune reponse disponible pour le moment.";
       list.appendChild(waiting);
     } else {
       playerData.answers.forEach((item, index) => {
@@ -336,47 +364,72 @@ function renderAdminResults() {
   });
 }
 
-function getProgressData() {
-  const stored = loadStoredData();
-
-  return ["Alexandre", "Kylian"].map((player) => {
-    if (stored[player].completed) {
-      return { player, label: "Fini" };
-    }
-
-    if (state.activePlayer === player) {
-      return { player, label: `Question ${state.questionIndex + 1} / ${questions.length}` };
-    }
-
-    return { player, label: "Pas commencé" };
-  });
-}
-
 function renderStatusModal() {
-  const progress = getProgressData();
-  const finishedCount = progress.filter((item) => item.label === "Fini").length;
   elements.statusGrid.innerHTML = "";
-  elements.statusSummary.innerHTML = finishedCount === 2
+  const finishedCount = state.progress.filter((item) => item.completed).length;
+  elements.statusSummary.innerHTML = finishedCount === PLAYERS.length
     ? "<strong>Les deux participants ont fini.</strong>"
     : "<strong>Suivi en cours.</strong>";
 
-  progress.forEach((item) => {
+  state.progress.forEach((item) => {
     const card = elements.resultCardTemplate.content.firstElementChild.cloneNode(true);
     card.querySelector("h3").textContent = item.player;
     const stateTag = card.querySelector(".result-state");
-    stateTag.textContent = item.label;
-    stateTag.className = `result-state ${item.label === "Fini" ? "state-done" : "state-waiting"}`;
+    stateTag.textContent = item.completed ? "Fini" : "En attente";
+    stateTag.className = `result-state ${item.completed ? "state-done" : "state-waiting"}`;
     const list = card.querySelector(".result-list");
     const text = document.createElement("p");
-    text.textContent = item.label === "Fini"
-      ? "Questionnaire terminé."
-      : `État actuel : ${item.label}`;
+    text.textContent = item.completed
+      ? `Questionnaire termine le ${formatDate(item.submittedAt)}.`
+      : "Le participant n'a pas encore termine.";
     list.appendChild(text);
     elements.statusGrid.appendChild(card);
   });
 }
 
-function openStatusModal() {
+async function refreshProgress(silent = false) {
+  try {
+    const result = await apiRequest("/api/status");
+    state.progress = result.progress || createEmptyProgress();
+    if (!elements.statusModal.classList.contains("hidden")) {
+      renderStatusModal();
+    }
+  } catch (error) {
+    if (!silent) {
+      elements.webhookMessage.textContent = `Impossible de recuperer l'avancement : ${error.message}`;
+    }
+  }
+}
+
+async function refreshAdminData(silent = false) {
+  await refreshProgress(true);
+
+  if (!state.adminUnlocked || !state.adminCode) {
+    state.responses = createEmptyResponses();
+    return;
+  }
+
+  try {
+    const result = await apiRequest("/api/admin-responses", {
+      method: "POST",
+      body: JSON.stringify({ code: state.adminCode })
+    });
+
+    state.responses = result.responses || createEmptyResponses();
+    state.progress = result.progress || state.progress;
+    renderAdminResults();
+    if (!elements.statusModal.classList.contains("hidden")) {
+      renderStatusModal();
+    }
+  } catch (error) {
+    if (!silent) {
+      elements.adminActionMessage.textContent = `Impossible de charger les reponses : ${error.message}`;
+    }
+  }
+}
+
+async function openStatusModal() {
+  await refreshProgress();
   renderStatusModal();
   elements.statusModal.classList.remove("hidden");
 }
@@ -385,172 +438,61 @@ function closeStatusModal() {
   elements.statusModal.classList.add("hidden");
 }
 
-const DISCORD_EMBED_DESCRIPTION_LIMIT = 4000;
-const DISCORD_EMBEDS_PER_MESSAGE_LIMIT = 10;
-const DISCORD_TOTAL_EMBED_CHARS_PER_MESSAGE_LIMIT = 6000;
-
-function splitLongText(text, maxLength) {
-  if (text.length <= maxLength) {
-    return [text];
-  }
-
-  const parts = [];
-  let remaining = text;
-
-  while (remaining.length > maxLength) {
-    let splitIndex = remaining.lastIndexOf("\n", maxLength);
-    if (splitIndex <= 0) {
-      splitIndex = maxLength;
-    }
-
-    parts.push(remaining.slice(0, splitIndex).trim());
-    remaining = remaining.slice(splitIndex).trim();
-  }
-
-  if (remaining) {
-    parts.push(remaining);
-  }
-
-  return parts;
-}
-
-function buildPlayerEmbeds(playerName, answers, color, timestamp) {
-  const blocks = answers.length
-    ? answers.map((item) => `${item.question}\n${item.answer}`)
-    : ["[Sans réponse]"];
-
-  const chunks = [];
-  let currentChunk = "";
-
-  blocks.forEach((block) => {
-    if (block.length > DISCORD_EMBED_DESCRIPTION_LIMIT) {
-      if (currentChunk) {
-        chunks.push(currentChunk);
-        currentChunk = "";
-      }
-
-      splitLongText(block, DISCORD_EMBED_DESCRIPTION_LIMIT).forEach((part) => {
-        chunks.push(part);
-      });
-      return;
-    }
-
-    const nextChunk = currentChunk ? `${currentChunk}\n\n${block}` : block;
-    if (nextChunk.length > DISCORD_EMBED_DESCRIPTION_LIMIT) {
-      chunks.push(currentChunk);
-      currentChunk = block;
-      return;
-    }
-
-    currentChunk = nextChunk;
-  });
-
-  if (currentChunk) {
-    chunks.push(currentChunk);
-  }
-
-  return chunks.map((chunk, index) => ({
-    title: chunks.length > 1 ? `${playerName} (${index + 1}/${chunks.length})` : playerName,
-    color,
-    description: chunk,
-    footer: {
-      text: "Questionnaire privé"
-    },
-    timestamp
-  }));
-}
-
-function getEmbedCharacterCount(embed) {
-  return [embed.title, embed.description, embed.footer?.text]
-    .filter(Boolean)
-    .reduce((total, value) => total + value.length, 0);
-}
-
-function buildWebhookPayloads(data) {
-  const timestamp = new Date().toISOString();
-  const embeds = [
-    ...buildPlayerEmbeds("Alexandre", data.Alexandre.answers, 12209408, timestamp),
-    ...buildPlayerEmbeds("Kylian", data.Kylian.answers, 3447003, timestamp)
-  ];
-  const payloads = [];
-  let currentEmbeds = [];
-  let currentCharCount = 0;
-
-  embeds.forEach((embed) => {
-    const embedCharCount = getEmbedCharacterCount(embed);
-    const wouldExceedEmbedCount = currentEmbeds.length >= DISCORD_EMBEDS_PER_MESSAGE_LIMIT;
-    const wouldExceedCharLimit = currentCharCount + embedCharCount > DISCORD_TOTAL_EMBED_CHARS_PER_MESSAGE_LIMIT;
-
-    if (currentEmbeds.length && (wouldExceedEmbedCount || wouldExceedCharLimit)) {
-      payloads.push({ embeds: currentEmbeds });
-      currentEmbeds = [];
-      currentCharCount = 0;
-    }
-
-    currentEmbeds.push(embed);
-    currentCharCount += embedCharCount;
-  });
-
-  if (currentEmbeds.length) {
-    payloads.push({ embeds: currentEmbeds });
-  }
-
-  return payloads;
-}
-
-
-function getFinishedCount(data) {
-  return [data.Alexandre, data.Kylian].filter((player) => player.completed).length;
-}
-
 async function sendAllResponsesNow() {
-  const data = loadStoredData();
-  const finishedCount = getFinishedCount(data);
-  if (finishedCount !== 2) {
-    elements.adminActionMessage.textContent = `Vous ne pouvez pas envoyer l'embed tant que les deux personnes n'ont pas finis | ${finishedCount}/2 ont fini`;
+  if (!state.adminUnlocked || !state.adminCode) {
+    elements.adminActionMessage.textContent = "Debloque d'abord l'espace admin.";
     return;
   }
 
-  const webhookUrl = getWebhookUrl();
-  const payloads = buildWebhookPayloads(data);
+  elements.sendAllButton.disabled = true;
 
   try {
-    for (const payload of payloads) {
-      const response = await fetch(webhookUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      });
+    const result = await apiRequest("/api/admin-resend", {
+      method: "POST",
+      body: JSON.stringify({ code: state.adminCode })
+    });
 
-      if (!response.ok) {
-        const errorDetails = await response.text();
-        throw new Error(`Webhook error ${response.status} ${errorDetails}`.trim());
-      }
-    }
-
-    state.lastWebhookFingerprint = JSON.stringify(data);
-    elements.adminActionMessage.textContent = `Toutes les réponses ont été envoyées en ${payloads.length} message(s).`;
-    elements.webhookMessage.textContent = `Toutes les réponses ont été envoyées en ${payloads.length} message(s).`;
+    elements.adminActionMessage.textContent = `Toutes les reponses ont ete renvoyees sur Discord (${result.messagesSent} message(s)).`;
+    elements.webhookMessage.textContent = elements.adminActionMessage.textContent;
+    state.responses = result.responses || state.responses;
+    state.progress = result.progress || state.progress;
+    renderAdminResults();
   } catch (error) {
-    elements.adminActionMessage.textContent = `Impossible d'envoyer l'embed : ${error.message}`;
-    elements.webhookMessage.textContent = `Impossible d'envoyer l'embed : ${error.message}`;
+    elements.adminActionMessage.textContent = `Impossible d'envoyer sur Discord : ${error.message}`;
+  } finally {
+    elements.sendAllButton.disabled = false;
+  }
+}
+
+async function resetPlayerAnswers(player) {
+  if (!state.adminUnlocked || !state.adminCode) {
+    elements.adminActionMessage.textContent = "Debloque d'abord l'espace admin.";
+    return;
+  }
+
+  try {
+    const result = await apiRequest("/api/reset-player", {
+      method: "POST",
+      body: JSON.stringify({
+        code: state.adminCode,
+        player
+      })
+    });
+
+    state.responses = result.responses || createEmptyResponses();
+    state.progress = result.progress || createEmptyProgress();
+    renderAdminResults();
+    if (!elements.statusModal.classList.contains("hidden")) {
+      renderStatusModal();
+    }
+    elements.adminActionMessage.textContent = `Les reponses de ${player} ont ete reinitialisees.`;
+  } catch (error) {
+    elements.adminActionMessage.textContent = `Impossible de reinitialiser ${player} : ${error.message}`;
   }
 }
 
 function handleShortcut(event) {
   if (!event.ctrlKey) {
-    return;
-  }
-
-  if (event.key === "9" || event.code === "Digit9") {
-    event.preventDefault();
-    return;
-  }
-
-  if (event.key === "0" || event.code === "Digit0") {
-    event.preventDefault();
     return;
   }
 
@@ -562,15 +504,31 @@ function handleShortcut(event) {
 
   if (event.key === "6" || event.code === "Digit6") {
     event.preventDefault();
-    const data = loadStoredData();
     openAdmin();
-
-    if (!state.adminUnlocked) {
-      elements.adminCodeMessage.textContent = data.Alexandre.completed && data.Kylian.completed
-        ? "Entre le code pour afficher toutes les réponses."
-        : "Les deux participants n'ont pas encore fini.";
-    }
   }
+}
+
+function startPolling() {
+  stopPolling();
+  state.pollingTimer = window.setInterval(() => {
+    if (document.hidden) {
+      return;
+    }
+
+    refreshProgress(true);
+    if (state.adminUnlocked) {
+      refreshAdminData(true);
+    }
+  }, POLL_INTERVAL_MS);
+}
+
+function stopPolling() {
+  if (!state.pollingTimer) {
+    return;
+  }
+
+  window.clearInterval(state.pollingTimer);
+  state.pollingTimer = null;
 }
 
 function bindEvents() {
@@ -600,7 +558,6 @@ function bindEvents() {
   elements.cancelQuizButton.addEventListener("click", cancelQuiz);
   elements.unlockButton.addEventListener("click", unlockAdmin);
   elements.closeAdminButton.addEventListener("click", () => showScreen("homeScreen"));
-  elements.saveWebhookButton.addEventListener("click", saveWebhookUrl);
   elements.sendAllButton.addEventListener("click", sendAllResponsesNow);
   elements.resetAlexandreButton.addEventListener("click", () => resetPlayerAnswers("Alexandre"));
   elements.resetKylianButton.addEventListener("click", () => resetPlayerAnswers("Kylian"));
@@ -620,12 +577,10 @@ function bindEvents() {
   document.addEventListener("keydown", handleShortcut);
 }
 
-function init() {
-  if (!localStorage.getItem(WEBHOOK_STORAGE_KEY)) {
-    localStorage.setItem(WEBHOOK_STORAGE_KEY, DEFAULT_WEBHOOK_URL);
-  }
-  renderAdminResults();
+async function init() {
   bindEvents();
+  await refreshProgress(true);
+  startPolling();
 }
 
 init();

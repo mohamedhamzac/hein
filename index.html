@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -13,9 +13,9 @@
   <main class="app-shell">
     <section class="hero-card" id="homeScreen">
       <p class="eyebrow">Questionnaire</p>
-      <h1>Où en est l'embrouille ?</h1>
+      <h1>Ou en est l'embrouille ?</h1>
       <p class="hero-copy">
-        Chaque personne répond de son côté.
+        Chaque personne repond de son cote. Les reponses et l'avancement sont maintenant synchronises pour tout le monde.
       </p>
 
       <div class="player-grid">
@@ -52,7 +52,7 @@
 
       <div class="question-panel">
         <h3 id="questionText"></h3>
-        <textarea id="answerInput" rows="5" maxlength="500" placeholder="Écris ta réponse ici..."></textarea>
+        <textarea id="answerInput" rows="5" maxlength="500" placeholder="Ecris ta reponse ici..."></textarea>
         <p class="status-message" id="quizMessage"></p>
         <div class="question-actions">
           <button class="secondary-button" id="cancelQuizButton">Annuler</button>
@@ -64,14 +64,14 @@
     <section class="admin-card hidden" id="adminScreen">
       <div class="admin-header">
         <div>
-          <p class="eyebrow">Zone protégée</p>
+          <p class="eyebrow">Zone protegee</p>
           <h2>Vue d'ensemble</h2>
         </div>
         <button class="secondary-button" id="closeAdminButton">Fermer</button>
       </div>
 
       <div class="admin-gate" id="adminGate">
-        <h3>Entrer le code d'accès</h3>
+        <h3>Entrer le code d'acces</h3>
         <div class="code-form">
           <input id="adminCodeInput" type="password" placeholder="Tape le code">
           <button class="primary-button" id="unlockButton">Valider</button>
@@ -80,20 +80,18 @@
       </div>
 
       <div class="admin-content hidden" id="adminContent">
-        <div class="webhook-card hidden">
-          <label for="webhookInput">Webhook Discord</label>
-          <div class="webhook-row">
-            <input id="webhookInput" type="url" placeholder="Webhook configuré">
-            <button class="secondary-button" id="saveWebhookButton">Sauvegarder</button>
-          </div>
-          <p class="muted-text">Webhook déjà configuré.</p>
+        <div class="webhook-card">
+          <h3>Discord + Supabase</h3>
+          <p class="muted-text">
+            Les reponses sont stockees dans Supabase et envoyees automatiquement vers Discord via les routes Vercel.
+          </p>
           <p class="status-message" id="webhookMessage"></p>
         </div>
 
         <div class="admin-tools">
-          <button class="primary-button" id="sendAllButton">Envoyer tout</button>
-          <button class="danger-button" id="resetAlexandreButton">Réinitialiser Alexandre</button>
-          <button class="danger-button" id="resetKylianButton">Réinitialiser Kylian</button>
+          <button class="primary-button" id="sendAllButton">Renvoyer tout sur Discord</button>
+          <button class="danger-button" id="resetAlexandreButton">Reinitialiser Alexandre</button>
+          <button class="danger-button" id="resetKylianButton">Reinitialiser Kylian</button>
           <p class="status-message" id="adminActionMessage"></p>
         </div>
 
@@ -105,8 +103,8 @@
     <section class="admin-card hidden" id="playerCodeScreen">
       <div class="admin-header">
         <div>
-          <p class="eyebrow">Accès participant</p>
-          <h2 id="playerCodeTitle">Vérification</h2>
+          <p class="eyebrow">Acces participant</p>
+          <h2 id="playerCodeTitle">Verification</h2>
         </div>
         <button class="secondary-button" id="closePlayerCodeButton">Fermer</button>
       </div>
@@ -128,7 +126,7 @@
       <div class="admin-header">
         <div>
           <p class="eyebrow">Suivi</p>
-          <h2>État des participants</h2>
+          <h2>Etat des participants</h2>
         </div>
         <button class="secondary-button" id="closeStatusButton">Fermer</button>
       </div>
@@ -141,13 +139,13 @@
     <div class="status-modal-card finish-card">
       <div class="admin-header">
         <div>
-          <p class="eyebrow">Questionnaire terminé</p>
+          <p class="eyebrow">Questionnaire termine</p>
           <h2>Merci</h2>
         </div>
         <button class="secondary-button" id="closeFinishButton">Fermer</button>
       </div>
       <div class="result-status">
-        <strong>Vous avez fini le questionnaire, veuillez attendre que Mohamed lise les réponses !</strong>
+        <strong>Vous avez fini le questionnaire, veuillez attendre que Mohamed lise les reponses.</strong>
       </div>
     </div>
   </div>
