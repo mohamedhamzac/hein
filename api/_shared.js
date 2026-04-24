@@ -179,7 +179,7 @@ function splitLongText(text, maxLength) {
 function buildPlayerEmbeds(playerName, answers, timestamp) {
   const blocks = answers.length
     ? answers.map((item, index) => `${index + 1}. ${item.question}\n${item.answer}`)
-    : ["[Sans reponse]"];
+    : ["[Sans réponse]"];
 
   const chunks = [];
   let currentChunk = "";
@@ -216,7 +216,7 @@ function buildPlayerEmbeds(playerName, answers, timestamp) {
     color: playerName === "Alexandre" ? 12209408 : 3447003,
     description: chunk,
     footer: {
-      text: "Questionnaire prive"
+      text: "Questionnaire privé"
     },
     timestamp
   }));

@@ -1,24 +1,24 @@
 const questions = [
   "Quelle est la situation actuelle entre vous en quelques phrases ?",
-  "Quel a ete le dernier evenement qui a relance l'embrouille ?",
+  "Quel a été le dernier événement qui a relancé l'embrouille ?",
   "Depuis combien de temps cette tension dure vraiment ?",
   "Sur quoi tu penses qu'il y a le plus gros malentendu aujourd'hui ?",
   "Est-ce que vous vous parlez encore ? Justifier ?",
-  "Quel moment precis a fait basculer les choses entre vous ?",
-  "De ton cote, qu'est-ce qui t'a le plus blesse ou enerve ?",
+  "Quel moment précis a fait basculer les choses entre vous ?",
+  "De ton côté, qu'est-ce qui t'a le plus blessé ou énervé ?",
   "Qu'est-ce que l'autre ne comprend pas du tout selon toi ?",
   "Selon toi, l'autre personne veut arranger les choses ou pas ?",
-  "Est-ce qu'il y a eu des messages, des captures ou des paroles qui ont aggrave la situation ?",
-  "Est-ce que tu penses que l'autre a parle de cette embrouille a d'autres personnes ?",
-  "Quelle verite tu n'as jamais dite clairement a l'autre jusqu'a aujourd'hui ?",
-  "Est-ce qu'il y a quelque chose que tu regrettes sincerement dans cette histoire ?",
-  "Si l'autre disait sa version, sur quoi est-ce qu'il mentirait ou exagererait selon toi ?",
-  "Qu'est-ce que tu lui reproches au fond, au-dela de l'embrouille visible ?",
-  "Est-ce que cette histoire t'a deja donne envie de couper definitivement les ponts ?",
-  "Quel secret, detail ou fait important Mohamed devrait absolument savoir pour comprendre ?",
-  "Si vous vous retrouviez face a face maintenant, qu'est-ce qui partirait en premier : discussion, froid, clash ou excuses, ou autres... ?",
-  "Qu'est-ce qu'il faudrait concretement pour que la situation s'apaise vraiment ?",
-  "Si tu pouvais envoyer un seul message totalement honnete a l'autre maintenant, tu dirais quoi ?"
+  "Est-ce qu'il y a eu des messages, des captures ou des paroles qui ont aggravé la situation ?",
+  "Est-ce que tu penses que l'autre a parlé de cette embrouille à d'autres personnes ?",
+  "Quelle vérité tu n'as jamais dite clairement à l'autre jusqu'à aujourd'hui ?",
+  "Est-ce qu'il y a quelque chose que tu regrettes sincèrement dans cette histoire ?",
+  "Si l'autre disait sa version, sur quoi est-ce qu'il mentirait ou exagérerait selon toi ?",
+  "Qu'est-ce que tu lui reproches au fond, au-delà de l'embrouille visible ?",
+  "Est-ce que cette histoire t'a déjà donné envie de couper définitivement les ponts ?",
+  "Quel secret, détail ou fait important Mohamed devrait absolument savoir pour comprendre ?",
+  "Si vous vous retrouviez face à face maintenant, qu'est-ce qui partirait en premier : discussion, froid, clash ou excuses, ou autres... ?",
+  "Qu'est-ce qu'il faudrait concrètement pour que la situation s'apaise vraiment ?",
+  "Si tu pouvais envoyer un seul message totalement honnête à l'autre maintenant, tu dirais quoi ?"
 ];
 
 const PLAYERS = ["Alexandre", "Kylian"];
@@ -124,7 +124,7 @@ function showScreen(screenName) {
 function openPlayerCodeScreen(player) {
   state.pendingPlayer = player;
   showScreen("playerCodeScreen");
-  elements.playerCodeTitle.textContent = `Acces ${player}`;
+  elements.playerCodeTitle.textContent = `Accès ${player}`;
   elements.playerCodeHint.textContent = `Entre le code de ${player} pour ouvrir son questionnaire.`;
   elements.playerCodeInput.value = "";
   elements.playerCodeMessage.textContent = "";
@@ -138,7 +138,7 @@ async function validatePlayerCode() {
 
   const code = elements.playerCodeInput.value.trim();
   elements.validatePlayerCodeButton.disabled = true;
-  elements.playerCodeMessage.textContent = "Verification en cours...";
+  elements.playerCodeMessage.textContent = "Vérification en cours...";
 
   try {
     await apiRequest("/api/player-access", {
@@ -185,7 +185,7 @@ function renderQuestion() {
 async function saveCurrentAnswerAndContinue() {
   const answer = elements.answerInput.value.trim();
   if (!answer) {
-    elements.quizMessage.textContent = "Cette reponse est obligatoire.";
+    elements.quizMessage.textContent = "Cette réponse est obligatoire.";
     elements.answerInput.focus();
     return;
   }
@@ -245,12 +245,12 @@ async function finishQuiz() {
     elements.quizMessage.textContent = "";
 
     const discordMessage = result.discord && result.discord.skipped
-      ? "Reponses sauvegardees dans Supabase. Discord n'est pas configure."
-      : `Reponses envoyees sur Discord (${result.discord.messagesSent} message(s)).`;
+      ? "Réponses sauvegardées dans Supabase. Discord n'est pas configuré."
+      : `Réponses envoyées sur Discord (${result.discord.messagesSent} message(s)).`;
     elements.webhookMessage.textContent = discordMessage;
     openFinishModal();
   } catch (error) {
-    elements.quizMessage.textContent = `Impossible d'envoyer les reponses : ${error.message}`;
+    elements.quizMessage.textContent = `Impossible d'envoyer les réponses : ${error.message}`;
     elements.nextButton.disabled = false;
   }
 }
@@ -266,7 +266,7 @@ function cancelQuiz() {
 async function unlockAdmin() {
   const code = elements.adminCodeInput.value.trim();
   elements.unlockButton.disabled = true;
-  elements.adminCodeMessage.textContent = "Verification en cours...";
+  elements.adminCodeMessage.textContent = "Vérification en cours...";
 
   try {
     await apiRequest("/api/admin-auth", {
@@ -276,7 +276,7 @@ async function unlockAdmin() {
 
     state.adminUnlocked = true;
     state.adminCode = code;
-    elements.adminCodeMessage.textContent = "Acces autorise.";
+    elements.adminCodeMessage.textContent = "Accès autorisé.";
     elements.adminGate.classList.add("hidden");
     elements.adminContent.classList.remove("hidden");
     await refreshAdminData();
@@ -310,7 +310,7 @@ function openAdmin() {
 
 function formatDate(dateString) {
   if (!dateString) {
-    return "Pas encore envoye";
+    return "Pas encore envoyé";
   }
 
   return new Date(dateString).toLocaleString("fr-FR", {
@@ -324,8 +324,8 @@ function renderAdminResults() {
   elements.resultsGrid.innerHTML = "";
 
   elements.resultsStatus.innerHTML = bothCompleted
-    ? "<strong>Les deux participants ont repondu.</strong> Toutes les reponses partagees sont visibles ici."
-    : "<strong>En attente.</strong> Les reponses de Supabase apparaissent ici au fur et a mesure.";
+    ? "<strong>Les deux participants ont répondu.</strong> Toutes les réponses partagées sont visibles ici."
+    : "<strong>En attente.</strong> Les réponses de Supabase apparaissent ici au fur et à mesure.";
 
   state.responses.forEach((playerData) => {
     const card = elements.resultCardTemplate.content.firstElementChild.cloneNode(true);
@@ -335,13 +335,13 @@ function renderAdminResults() {
 
     title.textContent = playerData.player;
     stateTag.textContent = playerData.completed
-      ? `Termine le ${formatDate(playerData.submittedAt)}`
-      : "Pas encore termine";
+      ? `Terminé le ${formatDate(playerData.submittedAt)}`
+      : "Pas encore terminé";
     stateTag.className = `result-state ${playerData.completed ? "state-done" : "state-waiting"}`;
 
     if (!playerData.completed) {
       const waiting = document.createElement("p");
-      waiting.textContent = "Aucune reponse disponible pour le moment.";
+      waiting.textContent = "Aucune réponse disponible pour le moment.";
       list.appendChild(waiting);
     } else {
       playerData.answers.forEach((item, index) => {
@@ -380,8 +380,8 @@ function renderStatusModal() {
     const list = card.querySelector(".result-list");
     const text = document.createElement("p");
     text.textContent = item.completed
-      ? `Questionnaire termine le ${formatDate(item.submittedAt)}.`
-      : "Le participant n'a pas encore termine.";
+      ? `Questionnaire terminé le ${formatDate(item.submittedAt)}.`
+      : "Le participant n'a pas encore terminé.";
     list.appendChild(text);
     elements.statusGrid.appendChild(card);
   });
@@ -396,7 +396,7 @@ async function refreshProgress(silent = false) {
     }
   } catch (error) {
     if (!silent) {
-      elements.webhookMessage.textContent = `Impossible de recuperer l'avancement : ${error.message}`;
+      elements.webhookMessage.textContent = `Impossible de récupérer l'avancement : ${error.message}`;
     }
   }
 }
@@ -423,7 +423,7 @@ async function refreshAdminData(silent = false) {
     }
   } catch (error) {
     if (!silent) {
-      elements.adminActionMessage.textContent = `Impossible de charger les reponses : ${error.message}`;
+      elements.adminActionMessage.textContent = `Impossible de charger les réponses : ${error.message}`;
     }
   }
 }
@@ -440,7 +440,7 @@ function closeStatusModal() {
 
 async function sendAllResponsesNow() {
   if (!state.adminUnlocked || !state.adminCode) {
-    elements.adminActionMessage.textContent = "Debloque d'abord l'espace admin.";
+    elements.adminActionMessage.textContent = "Débloque d'abord l'espace admin.";
     return;
   }
 
@@ -452,7 +452,7 @@ async function sendAllResponsesNow() {
       body: JSON.stringify({ code: state.adminCode })
     });
 
-    elements.adminActionMessage.textContent = `Toutes les reponses ont ete renvoyees sur Discord (${result.messagesSent} message(s)).`;
+    elements.adminActionMessage.textContent = `Toutes les réponses ont été renvoyées sur Discord (${result.messagesSent} message(s)).`;
     elements.webhookMessage.textContent = elements.adminActionMessage.textContent;
     state.responses = result.responses || state.responses;
     state.progress = result.progress || state.progress;
@@ -466,7 +466,7 @@ async function sendAllResponsesNow() {
 
 async function resetPlayerAnswers(player) {
   if (!state.adminUnlocked || !state.adminCode) {
-    elements.adminActionMessage.textContent = "Debloque d'abord l'espace admin.";
+    elements.adminActionMessage.textContent = "Débloque d'abord l'espace admin.";
     return;
   }
 
@@ -485,9 +485,9 @@ async function resetPlayerAnswers(player) {
     if (!elements.statusModal.classList.contains("hidden")) {
       renderStatusModal();
     }
-    elements.adminActionMessage.textContent = `Les reponses de ${player} ont ete reinitialisees.`;
+    elements.adminActionMessage.textContent = `Les réponses de ${player} ont été réinitialisées.`;
   } catch (error) {
-    elements.adminActionMessage.textContent = `Impossible de reinitialiser ${player} : ${error.message}`;
+    elements.adminActionMessage.textContent = `Impossible de réinitialiser ${player} : ${error.message}`;
   }
 }
 
